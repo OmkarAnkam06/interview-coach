@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Set up your interview · Clearview</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Clearview home">
+      <span class="brand-mark" aria-hidden="true">c</span>
+      <span>clearview</span>
+    </a>
+    <a class="header-link" href="report.html">How it works <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="page-shell">
+    <div class="flow-meta">
+      <span class="eyebrow">YOUR PRACTICE SESSION</span>
+      <span class="step-count">Step 1 <span class="muted">of 3</span></span>
+    </div>
+    <div class="step-track" aria-label="Step 1 of 3">
+      <span class="step-track-fill"></span>
+    </div>
+
+    <section class="setup-layout" aria-labelledby="page-title">
+      <div class="setup-copy">
+        <p class="eyebrow green-text">A LITTLE PRACTICE GOES A LONG WAY</p>
+        <h1 id="page-title">Make interview day<br class="desktop-break"> feel familiar.</h1>
+        <p class="lede">Choose what you’d like to work on. Your interviewer will ask one question at a time and help you think out loud.</p>
+        <div class="reassurance">
+          <span class="reassurance-icon" aria-hidden="true">✓</span>
+          <p><strong>A safe space to practice</strong><br><span>No pressure, just a chance to get better.</span></p>
+        </div>
+      </div>
+
+      <form class="card setup-card" action="interview.html" method="get">
+        <div class="card-heading">
+          <span class="card-step">01</span>
+          <div>
+            <h2>Set up your session</h2>
+            <p>Pick a topic and a starting point.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="topic">What would you like to practice?</label>
+          <input id="topic" name="topic" type="text" maxlength="80" placeholder="e.g. Hash maps, system design" value="Data structures">
+          <div class="field-hint"><span>Choose a topic you’d like to feel more confident in.</span><span>15 / 80</span></div>
+        </div>
+
+        <fieldset class="field difficulty-field">
+          <legend>Choose your difficulty</legend>
+          <div class="difficulty-options">
+            <label class="difficulty-option">
+              <input type="radio" name="difficulty" value="easy">
+              <span class="difficulty-name">Easy</span>
+              <span class="difficulty-description">Start with the basics</span>
+            </label>
+            <label class="difficulty-option is-selected">
+              <input type="radio" name="difficulty" value="medium" checked>
+              <span class="difficulty-name">Medium</span>
+              <span class="difficulty-description">A comfortable challenge</span>
+            </label>
+            <label class="difficulty-option">
+              <input type="radio" name="difficulty" value="hard">
+              <span class="difficulty-name">Hard</span>
+              <span class="difficulty-description">Push your thinking</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="session-note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          <p>Your session has up to <strong>6 questions</strong>. Take your time—there’s no clock.</p>
+        </div>
+
+        <a class="button button-primary button-full" href="interview.html">Start my interview <span aria-hidden="true">→</span></a>
+        <p class="privacy-note"><span aria-hidden="true">⌑</span> Your practice is for you. We don’t share your answers.</p>
+      </form>
+    </section>
+
+    <footer class="page-footer">
+      <span>Thoughtful practice for the next step in your career.</span>
+      <span>Made for learners, always.</span>
+    </footer>
+  </main>
+</body>
+</html>

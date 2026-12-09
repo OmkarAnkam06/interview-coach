@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Your interview · Clearview</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="setup.html" aria-label="Clearview home">
+      <span class="brand-mark" aria-hidden="true">c</span>
+      <span>clearview</span>
+    </a>
+    <a class="header-link" href="setup.html"><span aria-hidden="true">←</span> Leave session</a>
+  </header>
+
+  <main class="page-shell interview-shell">
+    <div class="interview-topline">
+      <div>
+        <p class="eyebrow">YOUR PRACTICE SESSION</p>
+        <h1>Data structures <span class="topic-divider">·</span> <span class="difficulty-tag">Medium</span></h1>
+      </div>
+      <div class="question-status">
+        <span class="status-label">QUESTION</span>
+        <span class="status-number">03 <span>/ 06</span></span>
+      </div>
+    </div>
+    <div class="question-progress" role="img" aria-label="Question 3 of 6">
+      <span class="progress-segment is-complete"></span>
+      <span class="progress-segment is-complete"></span>
+      <span class="progress-segment is-current"></span>
+      <span class="progress-segment"></span>
+      <span class="progress-segment"></span>
+      <span class="progress-segment"></span>
+    </div>
+
+    <section class="card chat-card" aria-label="Interview conversation">
+      <div class="chat-header">
+        <div class="interviewer-avatar" aria-hidden="true">C</div>
+        <div class="interviewer-id"><strong>Casey</strong><span>Your interviewer</span></div>
+        <span class="live-indicator"><span></span> SESSION IN PROGRESS</span>
+      </div>
+
+      <div class="chat-history">
+        <div class="chat-message assistant-message">
+          <div class="message-avatar" aria-hidden="true">C</div>
+          <div class="message-content">
+            <span class="message-author">CASEY <span>10:14 AM</span></span>
+            <div class="message-bubble">Hi! I’m Casey. We’ll take this one question at a time. There’s no rush—talk through your thinking whenever you’re ready.</div>
+          </div>
+        </div>
+
+        <div class="chat-message assistant-message">
+          <div class="message-avatar" aria-hidden="true">C</div>
+          <div class="message-content">
+            <span class="message-author">CASEY <span>10:15 AM</span></span>
+            <div class="message-bubble">Let’s warm up. What’s the difference between an array and a linked list, and when might you choose one over the other?</div>
+          </div>
+        </div>
+
+        <div class="chat-message user-message">
+          <div class="message-content">
+            <span class="message-author">YOU <span>10:16 AM</span></span>
+            <div class="message-bubble">An array stores items next to each other in memory, so looking up an index is quick. A linked list has nodes pointing to the next one, which can make inserting an item easier if you already have the node.</div>
+          </div>
+          <div class="user-avatar" aria-hidden="true">Y</div>
+        </div>
+
+        <div class="feedback-note"><span aria-hidden="true">✦</span> Nice distinction—you’ve got the key trade-off.</div>
+
+        <div class="chat-message assistant-message">
+          <div class="message-avatar" aria-hidden="true">C</div>
+          <div class="message-content">
+            <span class="message-author">CASEY <span>10:17 AM</span></span>
+            <div class="message-bubble">That’s a solid start. Now imagine you need to check whether a list of numbers contains a pair that adds up to a target. How would you approach it?</div>
+          </div>
+        </div>
+
+        <div class="chat-message user-message">
+          <div class="message-content">
+            <span class="message-author">YOU <span>10:18 AM</span></span>
+            <div class="message-bubble">I’d keep track of the numbers I’ve already seen in a set. For each number, I’d check if target minus that number is in the set, then add the current number.</div>
+          </div>
+          <div class="user-avatar" aria-hidden="true">Y</div>
+        </div>
+
+        <div class="feedback-note"><span aria-hidden="true">✦</span> Good use of a set. Let’s dig into the trade-offs.</div>
+
+        <div class="chat-message assistant-message current-question">
+          <div class="message-avatar" aria-hidden="true">C</div>
+          <div class="message-content">
+            <span class="message-author">CASEY <span>JUST NOW</span></span>
+            <div class="message-bubble">What would the time and space complexity of that approach be? Is there a way you could solve the problem using less extra space?</div>
+          </div>
+        </div>
+      </div>
+
+      <form class="answer-composer" action="interview.html" method="get">
+        <label class="visually-hidden" for="answer">Write your answer</label>
+        <textarea id="answer" name="answer" rows="2" placeholder="Take a moment to think, then share your approach..."></textarea>
+        <div class="composer-controls">
+          <span class="composer-hint"><span aria-hidden="true">↵</span> Be yourself—there’s no perfect answer.</span>
+          <a class="button button-primary send-button" href="report.html">Send answer <span aria-hidden="true">↑</span></a>
+        </div>
+      </form>
+    </section>
+
+    <p class="interview-footnote"><span aria-hidden="true">◷</span> Take all the time you need. Your progress is saved for this session.</p>
+  </main>
+</body>
+</html>
