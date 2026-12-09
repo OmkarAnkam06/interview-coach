@@ -184,7 +184,10 @@ def call_llm(
     except LLMConfigurationError as error:
         raise HTTPException(
             status_code=503,
-            detail="The interviewer service is not configured. Add LLM_API_KEY to backend/.env.",
+            detail=(
+                "The interviewer service is not configured. Set LLM_API_KEY, "
+                "LLM_BASE_URL, and LLM_MODEL in the service environment."
+            ),
         ) from error
     except LLMTimeoutError as error:
         raise HTTPException(

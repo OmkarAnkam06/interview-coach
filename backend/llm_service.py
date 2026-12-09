@@ -14,8 +14,6 @@ from openai.types.chat import ChatCompletionMessageParam
 
 load_dotenv(Path(__file__).with_name(".env"))
 
-DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
 REQUEST_TIMEOUT_SECONDS = 30.0
 
 
@@ -37,13 +35,15 @@ class LLMTimeoutError(LLMServiceError):
 
 def complete(messages: list[ChatCompletionMessageParam]) -> str:
     api_key = os.getenv("LLM_API_KEY", "").strip()
-    base_url = os.getenv("LLM_BASE_URL", DEFAULT_BASE_URL).strip()
-    model = os.getenv("LLM_MODEL", DEFAULT_MODEL).strip()
+    base_url = os.getenv("LLM_BASE_URL", "").strip()
+    model = os.getenv("LLM_MODEL", "").strip()
 
-    if not api_key:
-        raise LLMConfigurationError("LLM_API_KEY is empty.")
-    if not base_url.startswith(("https://", "http://")) or not model:
-        raise LLMConfigurationError("LLM_BASE_URL and LLM_MODEL must be configured.")
+    if not api_key or not base_url or not model:
+        raise LLMConfigurationError(
+            "LLM_API_KEY, LLM_BASE_URL, and LLM_MODEL must be configured."
+        )
+    if not base_url.startswith(("https://", "http://")):
+        raise LLMConfigurationError("LLM_BASE_URL must be an HTTP(S) URL.")
 
     try:
         with OpenAI(
