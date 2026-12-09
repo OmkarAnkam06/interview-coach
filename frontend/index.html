@@ -85,11 +85,11 @@
 
           <div class="session-note">
             <span class="note-icon" aria-hidden="true">i</span>
-            <p>Your practice round has <strong>3 questions</strong>. Take your time—there’s no clock.</p>
+            <p>Your practice round has <strong>up to 6 questions</strong>. Take your time—there’s no clock.</p>
           </div>
 
           <button class="button button-primary button-full" type="submit">Start my interview <span aria-hidden="true">→</span></button>
-          <p class="privacy-note"><span aria-hidden="true">⌑</span> Demo mode: your answers stay in this browser.</p>
+          <p class="privacy-note"><span aria-hidden="true">⌑</span> Your answers are sent to the AI interviewer to prepare your report.</p>
         </form>
       </div>
     </section>
@@ -103,12 +103,15 @@
         <button class="text-button" id="leave-session" type="button"><span aria-hidden="true">←</span> Leave session</button>
       </div>
       <div class="question-meta">
-        <div class="question-progress" id="question-progress" role="img" aria-label="Question 1 of 3">
+        <div class="question-progress" id="question-progress" role="img" aria-label="Question 1 of 6">
           <span class="progress-segment is-current"></span>
           <span class="progress-segment"></span>
           <span class="progress-segment"></span>
+          <span class="progress-segment"></span>
+          <span class="progress-segment"></span>
+          <span class="progress-segment"></span>
         </div>
-        <div class="question-status" id="question-status" role="status" aria-live="polite">QUESTION <strong>01 <span>/ 03</span></strong></div>
+        <div class="question-status" id="question-status" role="status" aria-live="polite">QUESTION <strong>01 <span>/ 06</span></strong></div>
       </div>
 
       <section class="card chat-card" aria-label="Interview conversation">
@@ -132,12 +135,12 @@
         <div class="finished-panel" id="finished-panel" hidden>
           <div>
             <span class="finished-check" aria-hidden="true">✓</span>
-            <div><strong>That’s all three questions.</strong><p>You’ve completed your practice round. Your feedback is ready.</p></div>
+            <div><strong>You’ve completed your interview.</strong><p>Your feedback is ready.</p></div>
           </div>
           <button class="button button-primary" id="show-report" type="button">View my report <span aria-hidden="true">→</span></button>
         </div>
       </section>
-      <p class="interview-footnote"><span aria-hidden="true">◷</span> Take all the time you need. This demo session isn’t saved.</p>
+      <p class="interview-footnote"><span aria-hidden="true">◷</span> Take all the time you need. Your session lasts while the server is running.</p>
     </section>
 
     <section class="screen report-screen" id="report-screen" aria-labelledby="report-title" hidden>
@@ -168,7 +171,7 @@
         <div class="score-context">
           <div class="score-context-item"><span>TOPIC</span><strong id="report-topic"></strong></div>
           <div class="score-context-item"><span>DIFFICULTY</span><strong id="report-difficulty"></strong></div>
-          <div class="score-context-item"><span>QUESTIONS</span><strong>3 answered</strong></div>
+          <div class="score-context-item"><span>QUESTIONS</span><strong id="report-question-count"></strong></div>
         </div>
       </section>
 

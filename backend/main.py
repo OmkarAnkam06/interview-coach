@@ -1,6 +1,7 @@
 import json
 import logging
 from dataclasses import dataclass, field
+from pathlib import Path
 from threading import Lock
 from typing import Literal
 from uuid import uuid4
@@ -8,6 +9,7 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from openai.types.chat import ChatCompletionMessageParam
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
@@ -333,3 +335,10 @@ def create_report(request: SessionRequest) -> ReportResponse:
 
         session.report = report
         return report
+
+
+app.mount(
+    "/",
+    StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True),
+    name="frontend",
+)

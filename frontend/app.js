@@ -1,6 +1,6 @@
 "use strict";
 
-const USE_MOCK = true;
+const USE_MOCK = false;
 const MOCK_QUESTIONS = [
   {
     question: "What’s the difference between an array and a linked list, and when might you choose one over the other?",
@@ -52,6 +52,8 @@ const errorMessage = document.querySelector("#error-message");
 let topic = "";
 let difficulty = "Medium";
 let questionIndex = 0;
+let answeredCount = 0;
+let sessionId = "";
 let waitingForReply = false;
 
 function showError(message) {
@@ -139,13 +141,14 @@ function updateQuestionProgress() {
   const segments = document.querySelectorAll("#question-progress .progress-segment");
   for (const [index, segment] of segments.entries()) {
     segment.classList.toggle("is-complete", index < questionIndex);
-    segment.classList.toggle("is-current", index === questionIndex && questionIndex < MOCK_QUESTIONS.length);
+    segment.classList.toggle("is-current", index === questionIndex && questionIndex < segments.length);
   }
 
-  if (questionIndex < MOCK_QUESTIONS.length) {
+  if (questionIndex < segments.length) {
     const number = String(questionIndex + 1).padStart(2, "0");
-    document.querySelector("#question-status").textContent = `QUESTION ${number} / 03`;
-    document.querySelector("#question-progress").setAttribute("aria-label", `Question ${questionIndex + 1} of 3`);
+    const total = String(segments.length).padStart(2, "0");
+    document.querySelector("#question-status").textContent = `QUESTION ${number} / ${total}`;
+    document.querySelector("#question-progress").setAttribute("aria-label", `Question ${questionIndex + 1} of ${segments.length}`);
   } else {
     document.querySelector("#question-status").textContent = "INTERVIEW COMPLETE";
     document.querySelector("#question-progress").setAttribute("aria-label", "Interview complete");
@@ -157,19 +160,31 @@ function updateSendButton() {
   leaveSessionButton.disabled = waitingForReply;
 }
 
-function mockReply(answeredQuestion) {
-  if (!USE_MOCK) {
-    throw new Error("Live interview service is not configured.");
+async function apiRequest(path, payload) {
+  let response;
+  try {
+    response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    throw new Error("Could not reach the interview server. Check that it is running, then try again.");
   }
 
-  return new Promise((resolve) => {
-    window.setTimeout(() => {
-      resolve({
-        feedback: MOCK_QUESTIONS[answeredQuestion].feedback,
-        nextQuestion: MOCK_QUESTIONS[answeredQuestion + 1]?.question ?? null
-      });
-    }, 500);
-  });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("The interview server returned an unreadable response. Please try again.");
+  }
+
+  if (!response.ok) {
+    const detail = typeof result.detail === "string" ? result.detail : "";
+    throw new Error(detail || "The interview server could not complete that request. Please try again.");
+  }
+
+  return result;
 }
 
 function setReportList(selector, items) {
@@ -182,19 +197,20 @@ function setReportList(selector, items) {
   list.replaceChildren(...elements);
 }
 
-function renderReport() {
-  document.querySelector("#report-score").textContent = String(MOCK_REPORT.score);
-  document.querySelector("#report-summary").textContent = MOCK_REPORT.summary;
-  document.querySelector("#report-description").textContent = MOCK_REPORT.description;
-  document.querySelector("#report-verdict").textContent = MOCK_REPORT.verdict;
+function renderReport(report) {
+  document.querySelector("#report-score").textContent = String(report.score);
+  document.querySelector("#report-summary").textContent = report.summary;
+  document.querySelector("#report-description").textContent = report.description;
+  document.querySelector("#report-verdict").textContent = report.verdict;
   document.querySelector("#report-topic").textContent = topic;
   document.querySelector("#report-difficulty").textContent = difficulty;
-  setReportList("#report-strengths", MOCK_REPORT.strengths);
-  setReportList("#report-improvements", MOCK_REPORT.improvements);
-  setReportList("#report-topics", MOCK_REPORT.topics);
+  document.querySelector("#report-question-count").textContent = `${answeredCount} answered`;
+  setReportList("#report-strengths", report.strengths);
+  setReportList("#report-improvements", report.improvements);
+  setReportList("#report-topics", report.topics);
 }
 
-function startInterview(event) {
+async function startInterview(event) {
   event.preventDefault();
   clearError();
 
@@ -211,22 +227,37 @@ function startInterview(event) {
     return;
   }
 
-  topic = enteredTopic;
-  difficulty = selectedDifficulty.value;
-  questionIndex = 0;
-  waitingForReply = false;
-  chatHistory.replaceChildren();
-  finishedPanel.hidden = true;
-  answerForm.hidden = false;
-  document.querySelector("#session-indicator").textContent = "SESSION IN PROGRESS";
-  document.querySelector("#interview-topic").textContent = topic;
-  document.querySelector("#interview-difficulty").textContent = difficulty;
-  updateQuestionProgress();
-  updateSendButton();
-  showScreen(interviewScreen);
+  const startButton = setupForm.querySelector('button[type="submit"]');
+  startButton.disabled = true;
 
-  appendMessage("assistant", "Hi! I’m Casey. We’ll take this one question at a time. There’s no rush—talk through your thinking whenever you’re ready.");
-  appendMessage("assistant", MOCK_QUESTIONS[questionIndex].question);
+  try {
+    const result = USE_MOCK
+      ? { sessionId: "mock-session", question: MOCK_QUESTIONS[0].question }
+      : await apiRequest("/api/start", { topic: enteredTopic, difficulty: selectedDifficulty.value });
+
+    topic = enteredTopic;
+    difficulty = selectedDifficulty.value;
+    sessionId = result.sessionId;
+    questionIndex = 0;
+    answeredCount = 0;
+    waitingForReply = false;
+    chatHistory.replaceChildren();
+    finishedPanel.hidden = true;
+    answerForm.hidden = false;
+    document.querySelector("#session-indicator").textContent = "SESSION IN PROGRESS";
+    document.querySelector("#interview-topic").textContent = topic;
+    document.querySelector("#interview-difficulty").textContent = difficulty;
+    updateQuestionProgress();
+    updateSendButton();
+    showScreen(interviewScreen);
+
+    appendMessage("assistant", "Hi! I’m Casey. We’ll take this one question at a time. There’s no rush—talk through your thinking whenever you’re ready.");
+    appendMessage("assistant", result.question);
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    startButton.disabled = false;
+  }
 }
 
 async function sendAnswer(event) {
@@ -234,32 +265,43 @@ async function sendAnswer(event) {
   clearError();
 
   const answer = answerInput.value.trim();
-  if (!answer || waitingForReply || questionIndex >= MOCK_QUESTIONS.length) {
+  if (!answer || waitingForReply || finishedPanel.hidden === false) {
     return;
   }
 
-  const answeredQuestion = questionIndex;
   const submittedMessage = appendMessage("user", answer);
   answerInput.value = "";
   waitingForReply = true;
   updateSendButton();
 
   try {
-    const reply = await mockReply(answeredQuestion);
+    const reply = USE_MOCK
+      ? await new Promise((resolve) => {
+        window.setTimeout(() => {
+          resolve({
+            feedback: MOCK_QUESTIONS[questionIndex].feedback,
+            nextQuestion: MOCK_QUESTIONS[questionIndex + 1]?.question ?? null
+          });
+        }, 500);
+      })
+      : await apiRequest("/api/answer", { sessionId, answer });
     appendFeedback(reply.feedback);
-    questionIndex += 1;
-    updateQuestionProgress();
+    answeredCount += 1;
 
     if (reply.nextQuestion) {
+      questionIndex += 1;
+      updateQuestionProgress();
       appendMessage("assistant", reply.nextQuestion);
     } else {
+      questionIndex = document.querySelectorAll("#question-progress .progress-segment").length;
+      updateQuestionProgress();
       document.querySelector("#session-indicator").textContent = "SESSION COMPLETE";
       answerForm.hidden = true;
       finishedPanel.hidden = false;
     }
-  } catch {
+  } catch (error) {
     submittedMessage.remove();
-    showError("We couldn’t get a reply just now. Please try sending your answer again.");
+    showError(error.message);
     answerInput.value = answer;
   } finally {
     waitingForReply = false;
@@ -272,13 +314,23 @@ async function sendAnswer(event) {
 
 function returnToSetup() {
   clearError();
+  sessionId = "";
   showScreen(setupScreen);
 }
 
-function openReport() {
+async function openReport() {
   clearError();
-  renderReport();
-  showScreen(reportScreen);
+  const reportButton = document.querySelector("#show-report");
+  reportButton.disabled = true;
+  try {
+    const report = USE_MOCK ? MOCK_REPORT : await apiRequest("/api/report", { sessionId });
+    renderReport(report);
+    showScreen(reportScreen);
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    reportButton.disabled = false;
+  }
 }
 
 topicInput.addEventListener("input", updateTopicCount);
